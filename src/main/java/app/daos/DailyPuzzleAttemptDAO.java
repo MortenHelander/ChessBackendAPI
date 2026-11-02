@@ -105,7 +105,7 @@ public class DailyPuzzleAttemptDAO {
                 if (em.getTransaction().isActive()) {
                     em.getTransaction().rollback();
                 }
-                OptimisticLockException lockException = findOptimisticLock(e); //finds optimisticlock ex wrapped in hibernates rollbackexception
+                OptimisticLockException lockException = DAOUtils.findOptimisticLock(e); //finds optimisticlock ex wrapped in hibernates rollbackexception
                 if (lockException != null) {
                     throw lockException;
                 }
@@ -118,17 +118,6 @@ public class DailyPuzzleAttemptDAO {
             }
             return updated;
         }
-    }
-
-    private static OptimisticLockException findOptimisticLock(Throwable e) {
-        Throwable current = e;
-        while (current != null) {
-            if (current instanceof OptimisticLockException lockException) {
-                return lockException;
-            }
-            current = current.getCause();
-        }
-        return null;
     }
 
     private static boolean isDuplicateKey(Throwable e) {

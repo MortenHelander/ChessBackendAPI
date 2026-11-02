@@ -69,7 +69,7 @@ public class GameService {
     }
 
     public MoveResponseDTO moveAndShiftTurn(Integer gameId, MoveRequestDTO moveRequest, Integer userId) {
-        Game game = gameDAO.getById(gameId);
+        Game game = gameDAO.getByIdWithMoves(gameId);
         if (game.getGameStatus() != GameStatus.IN_PROGRESS) {
             throw new ApiException(400, "Game is finished");
         }

@@ -78,7 +78,7 @@ public class GameDAOTest {
     @Test
     void update() {
         Game seed = seeded.get("game2");
-        Game updated = gameDAO.getById(seed.getId());
+        Game updated = gameDAO.getByIdWithMoves(seed.getId());
         updated.addMoveAndShiftTurn(new Move(Position.A1, Position.A3));
 
         Game result = gameDAO.update(updated);

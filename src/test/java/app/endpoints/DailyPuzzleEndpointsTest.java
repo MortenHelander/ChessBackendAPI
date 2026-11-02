@@ -365,7 +365,8 @@ public class DailyPuzzleEndpointsTest {
         postMove(user3Token, "g4", "h5")
                 .statusCode(201)
                 .body("isCorrect", is(true))
-                .body("opponentMove", is("g6h5"));
+                .body("opponentMove", is("g6h5"))
+                .body("movesLeft", is(1));
 
         postMove(user3Token, "d7", "g4")
                 .statusCode(201)

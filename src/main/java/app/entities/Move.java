@@ -28,8 +28,10 @@ public class Move {
     @Setter
     private LocalDateTime playedAt;
     @Column(name = "from_position")
+    @Enumerated(EnumType.STRING)
     private Position from;
     @Column(name = "to_position")
+    @Enumerated(EnumType.STRING)
     private Position to;
     @Nullable
     private String promotionLetter;

@@ -39,7 +39,7 @@ public class ExceptionHandler {
 
         config.routes.exception(OptimisticLockException.class, (e, ctx) -> {
             log.warn("Conflict error: {}", e.getMessage());
-            ctx.status(409).json(Map.of("error", e.getMessage()));
+            ctx.status(409).json(Map.of("error", "The game was already updated by another request"));
         });
 
         config.routes.exception(Exception.class, (exception, ctx) -> {

@@ -2,10 +2,7 @@ package app.daos;
 
 import app.entities.Game;
 import app.exceptions.ApiException;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityManagerFactory;
-import jakarta.persistence.PersistenceException;
-import jakarta.persistence.TypedQuery;
+import jakarta.persistence.*;
 
 import java.util.List;
 
@@ -60,6 +57,24 @@ public class GameDAO implements IDAO<Game, Integer>{
         }
     }
 
+
+    public Game getByIdWithMoves(Integer id){
+        if (id == null){
+            throw new ApiException(400, "GameId is required");
+        }
+        try(EntityManager em = emf.createEntityManager()){
+            try {
+                TypedQuery<Game> query = em.createQuery("SELECT g FROM Game g LEFT JOIN FETCH g.moves WHERE g.id=:id", Game.class);
+                query.setParameter("id", id);
+                return query.getSingleResult();
+            }catch (NoResultException e){
+                throw ApiException.notFound(Game.class.getName(), id);
+            } catch (PersistenceException e){
+                throw new ApiException(500, "Get game failed: " + e.getMessage());
+            }
+        }
+    }
+
     @Override
     public List<Game> getAll() {
         try(EntityManager em = emf.createEntityManager()){
@@ -97,16 +112,25 @@ public class GameDAO implements IDAO<Game, Integer>{
         Game updated;
         try(EntityManager em = emf.createEntityManager()){
             em.getTransaction().begin();
-            try{
+            try {
                 Game existing = em.find(Game.class, game.getId());
-                if (existing == null){
+                if (existing == null) {
                     throw ApiException.notFound("Game", game.getId());
                 }
                 updated = em.merge(game);
                 em.getTransaction().commit();
+            } catch (OptimisticLockException e){
+                if (em.getTransaction().isActive()) {
+                    em.getTransaction().rollback();
+                }
+                throw e;
             } catch (PersistenceException e) {
                 if (em.getTransaction().isActive()) {
                     em.getTransaction().rollback();
+                }
+                OptimisticLockException lockException = DAOUtils.findOptimisticLock(e);
+                if (lockException != null) {
+                    throw lockException;
                 }
                 throw new ApiException(500, "Update game failed: " + e.getMessage());
             } catch (RuntimeException e) {

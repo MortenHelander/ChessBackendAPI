@@ -33,7 +33,7 @@ public class Game {
     private EndReason endReason;
     private boolean isWhitesTurn;
 
-    @OneToMany(fetch = FetchType.EAGER, mappedBy = "game", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "game", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("moveNumber ASC")
     @ToString.Exclude
     private List<Move> moves = new ArrayList<>();
