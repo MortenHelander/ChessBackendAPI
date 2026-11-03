@@ -320,6 +320,10 @@ public class DailyPuzzleEndpointsTest {
 
     // ---------- playing: correct moves ----------
 
+
+
+
+
     @Test
     void playMove_correctFirstMove_returnsOpponentReply() {
         seedTodaysPuzzle(VALID_FEN, VALID_SOLUTION);
@@ -335,6 +339,25 @@ public class DailyPuzzleEndpointsTest {
         DailyPuzzleAttempt saved = attemptDAO.getByUserIdAndPuzzleDate(user3.getId(), TODAY).get();
         assertThat(saved.getMoveIndex(), is(2));
     }
+
+    @Test
+    void playMove_fullSolutionWhitePuzzle_isSolved() {
+        seedTodaysPuzzle(WHITE_FEN, WHITE_SOLUTION);
+
+        postMove(user3Token, "g4", "h5")
+                .statusCode(201)
+                .body("isCorrect", is(true))
+                .body("opponentMove", is("g6h5"))
+                .body("movesLeft", is(1));
+
+        postMove(user3Token, "d7", "g4")
+                .statusCode(201)
+                .body("status", is("SOLVED"));
+    }
+
+
+
+
 
     @Test
     void playMove_fullSolutionBlackPuzzle_isSolved() {
@@ -356,21 +379,6 @@ public class DailyPuzzleEndpointsTest {
         DailyPuzzleAttempt saved = attemptDAO.getByUserIdAndPuzzleDate(user3.getId(), TODAY).get();
         assertThat(saved.getStatus(), is(PuzzleStatus.SOLVED));
         assertThat(saved.getFinishedAt(), is(notNullValue()));
-    }
-
-    @Test
-    void playMove_fullSolutionWhitePuzzle_isSolved() {
-        seedTodaysPuzzle(WHITE_FEN, WHITE_SOLUTION);
-
-        postMove(user3Token, "g4", "h5")
-                .statusCode(201)
-                .body("isCorrect", is(true))
-                .body("opponentMove", is("g6h5"))
-                .body("movesLeft", is(1));
-
-        postMove(user3Token, "d7", "g4")
-                .statusCode(201)
-                .body("status", is("SOLVED"));
     }
 
     @Test

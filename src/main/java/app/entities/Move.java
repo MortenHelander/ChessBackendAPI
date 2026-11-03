@@ -2,7 +2,6 @@ package app.entities;
 
 import app.gameengine.Position;
 import jakarta.persistence.*;
-import jdk.jfr.Name;
 import lombok.*;
 import org.hibernate.proxy.HibernateProxy;
 import org.jetbrains.annotations.Nullable;
