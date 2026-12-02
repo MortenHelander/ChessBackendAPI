@@ -1,6 +1,5 @@
 ### Registers three users, logs them in and saves their ids and tokens as global variables.
 ### The other files use {{token1}}, {{token2}}, {{token3}}, {{user1Id}}, {{user2Id}}, {{user3Id}}.
-### Registering again later gives 409 (already exists)
 
 ### Register user 1 (will play white)
 POST {{baseUrl}}/api/v1/auth/register

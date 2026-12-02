@@ -1,17 +1,13 @@
 package app.handlers;
 
-import app.dtos.users.UserLoginResponseDTO;
 import app.dtos.users.UserVerifiedPasswordDTO;
 import app.exceptions.ApiException;
 import app.security.AccessRoleName;
 import app.security.TokenService;
 import io.javalin.http.Context;
-import io.javalin.http.ForbiddenResponse;
 import io.javalin.security.RouteRole;
 import lombok.extern.slf4j.Slf4j;
-
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @Slf4j
 public class AccessHandler {
@@ -22,10 +18,7 @@ public class AccessHandler {
     }
 
     public void handle(Context ctx){
-        if (ctx.method().toString().equals("OPTIONS")) {
-            ctx.status(200);
-            return;
-        }
+
         Set<RouteRole> routeRoles = ctx.routeRoles();
 
         if (routeRoles.isEmpty()){

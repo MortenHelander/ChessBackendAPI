@@ -91,6 +91,12 @@ public class ApplicationConfig implements EndpointGroup {
             mapper.registerModule(new JavaTimeModule());
             mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS); //stops dates from being turned into arrays
         }));
+        config.bundledPlugins.enableCors(cors ->
+                cors.addRule(rule -> {
+                    rule.anyHost();
+                })
+        );
+        config.bundledPlugins.enableHttpAllowedMethodsOnRoutes();
         config.routes.apiBuilder(this);
         config.routes.beforeMatched(accessHandler::handle);
         exceptionHandler.configureExceptionHandling(config);

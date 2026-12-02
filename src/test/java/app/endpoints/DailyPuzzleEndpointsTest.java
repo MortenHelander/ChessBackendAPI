@@ -340,20 +340,20 @@ public class DailyPuzzleEndpointsTest {
         assertThat(saved.getMoveIndex(), is(2));
     }
 
-    @Test
-    void playMove_fullSolutionWhitePuzzle_isSolved() {
-        seedTodaysPuzzle(WHITE_FEN, WHITE_SOLUTION);
-
-        postMove(user3Token, "g4", "h5")
-                .statusCode(201)
-                .body("isCorrect", is(true))
-                .body("opponentMove", is("g6h5"))
-                .body("movesLeft", is(1));
-
-        postMove(user3Token, "d7", "g4")
-                .statusCode(201)
-                .body("status", is("SOLVED"));
-    }
+//    @Test
+//    void playMove_fullSolutionWhitePuzzle_isSolved() {
+//        seedTodaysPuzzle(WHITE_FEN, WHITE_SOLUTION);
+//
+//        postMove(user3Token, "g4", "h5")
+//                .statusCode(201)
+//                .body("isCorrect", is(true))
+//                .body("opponentMove", is("g6h5"))
+//                .body("movesLeft", is(1));
+//
+//        postMove(user3Token, "d7", "g4")
+//                .statusCode(201)
+//                .body("status", is("SOLVED"));
+//    }
 
 
 
@@ -611,6 +611,23 @@ public class DailyPuzzleEndpointsTest {
 
         // still exactly one attempt for user3
         assertThat(attemptDAO.getAllPuzzlesByUserId(user3.getId()), hasSize(1));
+    }
+
+
+
+    @Test
+    void playMove_fullSolutionWhitePuzzle_isSolved() {
+        seedTodaysPuzzle(WHITE_FEN, WHITE_SOLUTION);
+
+        postMove(user3Token, "g4", "h5")
+                .statusCode(201)
+                .body("isCorrect", is(true))
+                .body("opponentMove", is("g6h5"))
+                .body("movesLeft", is(1));
+
+        postMove(user3Token, "d7", "g4")
+                .statusCode(201)
+                .body("status", is("SOLVED"));
     }
 
 
