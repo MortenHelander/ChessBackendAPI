@@ -18,6 +18,10 @@ public class AccessHandler {
     }
 
     public void handle(Context ctx){
+        if (ctx.method().toString().equals("OPTIONS")) {
+            ctx.status(200);
+            return;
+        }
 
         Set<RouteRole> routeRoles = ctx.routeRoles();
 
