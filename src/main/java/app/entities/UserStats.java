@@ -1,6 +1,7 @@
 package app.entities;
 
 import app.entities.enums.Result;
+import app.utils.MmrCalculator;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.proxy.HibernateProxy;
@@ -37,6 +38,14 @@ public class UserStats {
         this.losses = losses;
         this.draws = draws;
         this.mmr = mmr;
+    }
+
+    // records a game against another user: counts the result AND updates the rating.
+// opponentMmr must be the opponent's rating from BEFORE the game
+    public void recordRatedResult(Result result, double opponentMmr) {
+        double oldMmr = this.mmr;
+        recordResult(result);
+        this.mmr = MmrCalculator.newRating(oldMmr, opponentMmr, result);
     }
 
     public void recordResult(Result result){

@@ -153,20 +153,25 @@ public class GameService {
     }
 
     private void recordResult(Game game) {
-        for (Player player : game.getPlayers()) {
-            //if player is ai
-            if (player.getUser() == null) {
-                continue;
-            }
-            Result result;
-            if (game.getWinnerColor() == Color.NO_COLOR) {
-                result = Result.DRAW;
-            } else if (player.getColor() == game.getWinnerColor()) {
-                result = Result.WIN;
-            } else {
-                result = Result.LOSS;
-            }
-            userStatsDao.recordResult(player.getUser().getId(), result);
+        Player white = game.getPlayers().stream().filter(p -> p.getColor() == Color.WHITE).findFirst().orElseThrow();
+        Player black = game.getPlayers().stream().filter(p -> p.getColor() == Color.BLACK).findFirst().orElseThrow();
+
+        if (white.getUser() != null && black.getUser() != null) {
+            userStatsDao.recordGameResult(white.getUser().getId(), black.getUser().getId(), resultFor(game, Color.WHITE));
+            return;
         }
+        // game against an AI: the human's win/loss/draw counts, but the rating doesn't change
+        for (Player player : game.getPlayers()) {
+            if (player.getUser() != null) {
+                userStatsDao.recordResult(player.getUser().getId(), resultFor(game, player.getColor()));
+            }
+        }
+    }
+
+    private Result resultFor(Game game, Color color) {
+        if (game.getWinnerColor() == Color.NO_COLOR) {
+            return Result.DRAW;
+        }
+        return game.getWinnerColor() == color ? Result.WIN : Result.LOSS;
     }
 }

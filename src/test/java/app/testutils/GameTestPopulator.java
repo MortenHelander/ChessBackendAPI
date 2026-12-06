@@ -24,6 +24,7 @@ public class GameTestPopulator {
                     .gamesPlayed(0)
                     .wins(0)
                     .losses(0)
+                    .draws(0)
                     .mmr(1000)
                     .build());
             em.persist(user1);
@@ -32,6 +33,7 @@ public class GameTestPopulator {
                     .gamesPlayed(25)
                     .wins(12)
                     .losses(13)
+                    .draws(0)
                     .mmr(900)
                     .build());
             em.persist(user2);
