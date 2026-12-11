@@ -10,6 +10,6 @@ public class UserStatsMapper {
     }
 
     public static UserStatsDTO fromEntity(UserStats userStats){
-        return new UserStatsDTO(userStats.getId(), userStats.getGamesPlayed(), userStats.getWins(), userStats.getLosses(), userStats.getDraws(), userStats.getMmr());
+        return new UserStatsDTO(userStats.getId(), userStats.getUser().getUsername(), userStats.getGamesPlayed(), userStats.getWins(), userStats.getLosses(), userStats.getDraws(), userStats.getMmr());
     }
 }

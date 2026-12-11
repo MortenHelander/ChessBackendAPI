@@ -1,9 +1,12 @@
 package app.mappers;
 
 import app.dtos.games.GameResponseDTO;
+import app.dtos.games.MoveResponseDTO;
 import app.dtos.games.PlayerResponseDTO;
 import app.entities.Game;
+import app.entities.Move;
 import app.entities.Player;
+import app.gameengine.Board;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +18,15 @@ public class GameMapper {
 
         List<PlayerResponseDTO> players = PlayerMapper.entityToDtoAsList(game.getPlayers());
 
-        return new GameResponseDTO(game.getId(), game.getStartedAt(), game.getGameMode().name(), game.getGameStatus().name(), game.getWinnerColor(), game.getEndReason(), game.isWhitesTurn(), players);
+        return new GameResponseDTO(game.getId(), game.getStartedAt(), game.getGameMode().name(), game.getGameStatus().name(), game.getWinnerColor(),
+                game.getEndReason(), game.isWhitesTurn(), players, null, null);
+    }
+
+    public static GameResponseDTO toDTO(Game game, Board board){
+        List<PlayerResponseDTO> players = PlayerMapper.entityToDtoAsList(game.getPlayers());
+        MoveResponseDTO lastMove = game.getMoves().isEmpty() ? null : MoveMapper.toDto(game.getMoves().getLast());
+        return new GameResponseDTO(game.getId(), game.getStartedAt(), game.getGameMode().name(), game.getGameStatus().name(), game.getWinnerColor(),
+                game.getEndReason(), game.isWhitesTurn(), players, BoardMapper.toPieceMap(board), lastMove);
     }
 
 

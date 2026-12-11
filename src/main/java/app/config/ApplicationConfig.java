@@ -93,7 +93,8 @@ public class ApplicationConfig implements EndpointGroup {
         }));
         config.bundledPlugins.enableCors(cors ->
                 cors.addRule(rule -> {
-                    rule.anyHost();
+                    rule.allowHost("http://localhost:5173");
+                    rule.allowHost("https://cheoss.mortenhelander.dk");
                 })
         );
         config.bundledPlugins.enableHttpAllowedMethodsOnRoutes();

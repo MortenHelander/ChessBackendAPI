@@ -38,6 +38,7 @@ public class UserController implements EndpointGroup {
         get("/api/v1/users", this::getAllUsers, AccessRoleName.ANYONE);
         get("/api/v1/users/{id}", this::getUserById, AccessRoleName.ANYONE);
         get("/api/v1/users/username/{username}", this::getUserByUsername, AccessRoleName.ANYONE);
+        get("/api/v1/users/me/stats", this::getMyStats, AccessRoleName.USER);
         get("/api/v1/users/{id}/stats", this::getUserStatsById, AccessRoleName.USER);
         put("/api/v1/users/{id}", this::updateUser, AccessRoleName.USER, AccessRoleName.ADMIN);
         delete("/api/v1/users/{id}", this::deleteUser, AccessRoleName.ADMIN);
@@ -71,6 +72,13 @@ public class UserController implements EndpointGroup {
 
         UserStatsDTO response = userService.getUserStatsById(id);
         ctx.status(HttpStatus.OK);
+        ctx.json(response);
+    }
+
+    public void getMyStats(Context ctx){
+        UserVerifiedPasswordDTO caller = ctx.attribute("user");
+
+        UserStatsDTO response = userService.getUserStatsById(caller.id());
         ctx.json(response);
     }
 
