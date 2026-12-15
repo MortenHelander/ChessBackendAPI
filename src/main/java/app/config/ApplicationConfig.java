@@ -88,6 +88,7 @@ public class ApplicationConfig implements EndpointGroup {
         gameController.addEndpoints();
         dailyPuzzleController.addEndpoints();
         gameSocketController.addEndpoints();
+        matchmakingController.addEndpoints();
     }
 
     private void configuration(JavalinConfig config) {
