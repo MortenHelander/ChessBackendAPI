@@ -10,6 +10,7 @@ import app.gameengine.Board;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public class GameMapper {
@@ -19,14 +20,14 @@ public class GameMapper {
         List<PlayerResponseDTO> players = PlayerMapper.entityToDtoAsList(game.getPlayers());
 
         return new GameResponseDTO(game.getId(), game.getStartedAt(), game.getGameMode().name(), game.getGameStatus().name(), game.getWinnerColor(),
-                game.getEndReason(), game.isWhitesTurn(), players, null, null);
+                game.getEndReason(), game.isWhitesTurn(), players, null, null, null);
     }
 
-    public static GameResponseDTO toDTO(Game game, Board board){
+    public static GameResponseDTO toDTO(Game game, Board board, Map<String, List<String>> legalMoves){
         List<PlayerResponseDTO> players = PlayerMapper.entityToDtoAsList(game.getPlayers());
         MoveResponseDTO lastMove = game.getMoves().isEmpty() ? null : MoveMapper.toDto(game.getMoves().getLast());
         return new GameResponseDTO(game.getId(), game.getStartedAt(), game.getGameMode().name(), game.getGameStatus().name(), game.getWinnerColor(),
-                game.getEndReason(), game.isWhitesTurn(), players, BoardMapper.toPieceMap(board), lastMove);
+                game.getEndReason(), game.isWhitesTurn(), players, BoardMapper.toPieceMap(board), lastMove, legalMoves);
     }
 
 

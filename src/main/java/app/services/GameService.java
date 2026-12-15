@@ -16,7 +16,9 @@ import app.gameengine.pieces.Piece;
 import app.mappers.GameMapper;
 import app.mappers.MoveMapper;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class GameService {
     private final UserService userService;
@@ -45,8 +47,10 @@ public class GameService {
         blackPlayer.setUser(blackUser);
 
         Game game = Game.newGame(GameMode.valueOf(gameCreateDTO.gameMode()), whitePlayer, blackPlayer);
+        Board board = new Board();
+        board.initializeNewBoard();
         Game saved = gameDAO.create(game);
-        return GameMapper.toDTO(saved);
+        return GameMapper.toDTO(saved, board, null);
     }
 
     public List<GameResponseDTO> getAllGames() {
@@ -54,8 +58,19 @@ public class GameService {
     }
 
     public GameResponseDTO getGame(Integer id) {
-        Game game = gameDAO.getById(id);
-        return GameMapper.toDTO(game);
+        Game game = gameDAO.getByIdWithMoves(id);
+        Board board = ReplayHelper.rebuildBoard(game.getMoves());
+        Map<String, List<String>> legalMoves = new HashMap<>();
+        if (game.getGameStatus() == GameStatus.IN_PROGRESS){
+            Map<Position, Piece> pieces = game.isWhitesTurn() ? board.getAllWhitePieces() : board.getAllBlackPieces();
+            pieces.forEach((position, piece) -> {
+                List<Position> targets = MoveValidator.getLegalMoves(board, piece, position);
+                if (!targets.isEmpty()){
+                    legalMoves.put(position.name().toLowerCase(), targets.stream().map(n -> n.name().toLowerCase()).toList());
+                }
+            });
+        }
+        return GameMapper.toDTO(game, board, legalMoves);
     }
 
     public void deleteGame(Integer id) {
@@ -68,7 +83,7 @@ public class GameService {
         return MoveMapper.toDtosFromList(moves);
     }
 
-    public MoveResponseDTO moveAndShiftTurn(Integer gameId, MoveRequestDTO moveRequest, Integer userId) {
+    public GameResponseDTO moveAndShiftTurn(Integer gameId, MoveRequestDTO moveRequest, Integer userId) {
         Game game = gameDAO.getByIdWithMoves(gameId);
         if (game.getGameStatus() != GameStatus.IN_PROGRESS) {
             throw new ApiException(400, "Game is finished");
@@ -132,8 +147,7 @@ public class GameService {
             recordResult(persistedGame);
         }
 
-        Move persistedMove = persistedGame.getMoves().getLast();
-        return MoveMapper.toDto(persistedMove);
+        return getGame(gameId);
     }
 
     public GameResponseDTO resign(Integer gameId, Integer userId) {
@@ -149,7 +163,7 @@ public class GameService {
         game.resign(foundPlayer.getColor());
         Game updated = gameDAO.update(game);
         recordResult(updated);
-        return GameMapper.toDTO(updated);
+        return getGame(gameId);
     }
 
     private void recordResult(Game game) {

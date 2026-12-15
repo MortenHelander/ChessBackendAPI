@@ -9,6 +9,7 @@ import app.schedulers.DailyPuzzleScheduler;
 import app.security.TokenService;
 import app.services.DailyPuzzleService;
 import app.services.GameService;
+import app.services.MatchmakingService;
 import app.services.UserService;
 import app.utils.Utils;
 import app.websocket.GameConnectionRegistry;
@@ -31,6 +32,7 @@ public class ApplicationConfig implements EndpointGroup {
     private final DailyPuzzleController dailyPuzzleController;
     private final AuthController authController;
     private final GameSocketController gameSocketController;
+    private final MatchmakingController matchmakingController;
     private final DailyPuzzleService dailyPuzzleService;
     private DailyPuzzleScheduler puzzleScheduler;
     private final Clock clock;
@@ -61,6 +63,7 @@ public class ApplicationConfig implements EndpointGroup {
         UserService userService = new UserService(userDAO, userStatsDAO);
         GameService gameService = new GameService(userService, playerDAO, gameDAO, moveDAO, userDAO, userStatsDAO);
         dailyPuzzleService = new DailyPuzzleService(clock, dailyPuzzleDAO, puzzleAttemptDAO, userDAO, lichessClient);
+        MatchmakingService matchmakingService = new MatchmakingService(gameService);
 
         //handlers
         this.exceptionHandler = new ExceptionHandler();
@@ -75,6 +78,7 @@ public class ApplicationConfig implements EndpointGroup {
         this.gameController = new GameController(gameService, gameConnectionRegistry);
         this.dailyPuzzleController = new DailyPuzzleController(dailyPuzzleService);
         this.gameSocketController = new GameSocketController(tokenService, gameConnectionRegistry);
+        this.matchmakingController = new MatchmakingController(matchmakingService);
     }
 
     @Override

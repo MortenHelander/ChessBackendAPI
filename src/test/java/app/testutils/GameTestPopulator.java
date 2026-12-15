@@ -44,10 +44,10 @@ public class GameTestPopulator {
             user2.addPlayer(p2);
 
             Game game1 = Game.newGame(GameMode.CLASSIC, p1, p2);
-            Move move1 = new Move(Position.D7, Position.D5);
-            Move move2 = new Move(Position.A2, Position.A3);
-            Move move3 = new Move(Position.H8, Position.G6);
-            Move move4 = new Move(Position.H4, Position.G1);
+            Move move1 = new Move(Position.E2, Position.E4);
+            Move move2 = new Move(Position.E7, Position.E5);
+            Move move3 = new Move(Position.G1, Position.F3);
+            Move move4 = new Move(Position.B8, Position.C6);
             game1.addMoveAndShiftTurn(move1);
             game1.addMoveAndShiftTurn(move2);
             game1.addMoveAndShiftTurn(move3);

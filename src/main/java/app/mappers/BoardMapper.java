@@ -10,7 +10,7 @@ public class BoardMapper {
         Map<String, String> result = new HashMap<>();
         board.getAllPieces().forEach((position, piece )-> {
             String square = position.name().toLowerCase();
-            String code = (piece.isWhite() ? "W" : "B") + letterFor(piece.getType());
+            String code = (piece.isWhite() ? "w" : "b") + letterFor(piece.getType());
             result.put(square, code);
         });
         return result;

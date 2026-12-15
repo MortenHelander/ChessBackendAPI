@@ -68,7 +68,7 @@ public class GameDAO implements IDAO<Game, Integer>{
                 query.setParameter("id", id);
                 return query.getSingleResult();
             }catch (NoResultException e){
-                throw ApiException.notFound(Game.class.getName(), id);
+                throw ApiException.notFound("Game", id);
             } catch (PersistenceException e){
                 throw new ApiException(500, "Get game failed: " + e.getMessage());
             }

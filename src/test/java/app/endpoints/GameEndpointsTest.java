@@ -308,9 +308,11 @@ public class GameEndpointsTest {
 
         move(whiteToken, id, "e2", "e4", null)
                 .statusCode(201)
-                .body("id", notNullValue())
-                .body("moveNumber", is(1))
-                .body("uci", is("e2e4"));
+                .body("lastMove.moveNumber", is(1))
+                .body("lastMove.uci", is("e2e4"))
+                .body("isWhitesTurn", is(false))
+                .body("board.e4", is("wP"))
+                .body("board.e2", nullValue());
     }
 
     @Test
@@ -389,8 +391,10 @@ public class GameEndpointsTest {
         playUpToPromotion(id);
         move(whiteToken, id, "a7", "b8", "q")
                 .statusCode(201)
-                .body("uci", is("a7b8q"));
-        // After white's promotion it is black's turn
+                .body("lastMove.uci", is("a7b8q"))
+                .body("board.b8", is("wQ"))
+                .body("board.a7", nullValue());
+
         playAll(id, false, "a8b8", "e2e3");
 
         given().header("Authorization", bearer(userToken))
@@ -434,6 +438,19 @@ public class GameEndpointsTest {
     }
 
     @Test
+    void moveAndShiftTurn_kingsideCastling_movesRookToo() {
+        Integer id = seed.get("game3").getId();
+        playAll(id, true, "e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "g8f6");
+
+        move(whiteToken, id, "e1", "g1", null)
+                .statusCode(201)
+                .body("board.g1", is("wK"))
+                .body("board.f1", is("wR"))
+                .body("board.e1", nullValue())
+                .body("board.h1", nullValue());
+    }
+
+    @Test
     void whitePlayerResigns_bothPlayersStatsChange() {
 
         Game game = seed.get("game3");
@@ -474,6 +491,7 @@ public class GameEndpointsTest {
                 .when().post("/api/v1/games/{id}/resign", id)
                 .then().log().all()
                 .statusCode(200)
+                .body("board", notNullValue())
                 .body("gameStatus", is("RESIGNED"))
                 .body("winnerColor", is("BLACK"));
 

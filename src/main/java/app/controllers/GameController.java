@@ -97,8 +97,8 @@ public class GameController implements EndpointGroup {
 
         UserVerifiedPasswordDTO user = ctx.attribute("user");
 
-        MoveResponseDTO response = gameService.moveAndShiftTurn(gameId, move, user.id());
-        gameRegistry.broadcast(gameId, new GameEventDTO("MOVE_MADE", response));
+        GameResponseDTO response = gameService.moveAndShiftTurn(gameId, move, user.id());
+        gameRegistry.broadcast(gameId, new GameEventDTO("GAME_UPDATED", response));
         ctx.status(HttpStatus.CREATED);
         ctx.json(response);
     }
@@ -110,7 +110,7 @@ public class GameController implements EndpointGroup {
         UserVerifiedPasswordDTO user = ctx.attribute("user");
 
         GameResponseDTO response = gameService.resign(gameId, user.id());
-        gameRegistry.broadcast(gameId, new GameEventDTO("GAME_RESIGNED", response));
+        gameRegistry.broadcast(gameId, new GameEventDTO("GAME_UPDATED", response));
         ctx.status(HttpStatus.OK);
         ctx.json(response);
     }
