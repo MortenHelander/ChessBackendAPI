@@ -30,7 +30,7 @@ public class DailyPuzzleScheduler {
 
     void prefetchPuzzle(){
         try{
-            dailyPuzzleService.getTodaysPuzzle();
+            dailyPuzzleService.prefetchTodaysPuzzle();
             log.info("Daily puzzle is ready");
         }catch (Exception e){
             log.error("Daily puzzle prefetch failed", e); //logs error, but doesn't throw so schedulers doesn't stop

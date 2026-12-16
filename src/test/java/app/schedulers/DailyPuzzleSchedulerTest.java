@@ -55,7 +55,7 @@ public class DailyPuzzleSchedulerTest {
         DailyPuzzleService failingService = new DailyPuzzleService(Clock.systemUTC(), null, null, null, null) {
             //overrid the current method for test purposes, simulating a failed api call
             @Override
-            public DailyPuzzleResponseDTO getTodaysPuzzle() {
+            public void prefetchTodaysPuzzle() {
                 throw new ApiException(502, "Could not reach Lichess");
             }
         };
@@ -75,9 +75,8 @@ public class DailyPuzzleSchedulerTest {
         DailyPuzzleService countingService = new DailyPuzzleService(Clock.systemUTC(), null, null, null, null) {
             //overrides the real method for test purposes, simulating a successful fetch
             @Override
-            public DailyPuzzleResponseDTO getTodaysPuzzle() {
+            public void prefetchTodaysPuzzle() {
                 calls.incrementAndGet();
-                return null;
             }
         };
         DailyPuzzleScheduler scheduler = new DailyPuzzleScheduler(countingService, Clock.systemUTC());

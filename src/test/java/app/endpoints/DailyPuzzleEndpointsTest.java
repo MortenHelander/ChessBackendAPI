@@ -79,8 +79,10 @@ public class DailyPuzzleEndpointsTest {
 
     // tokens for real, seeded users (needed for moves, because a new attempt loads the user from the db).
     // user2 and user3 have no attempt on today's puzzle
+    User user1;
     User user2;
     User user3;
+    String user1Token;
     String user2Token;
     String user3Token;
 
@@ -107,8 +109,10 @@ public class DailyPuzzleEndpointsTest {
         // seeds users, the two puzzles (20th + 21st) and attempts on them. Today (22nd) starts empty
         Seeded seeded = DailyPuzzleAttemptTestPopulator.populate(emf);
         Map<String, User> users = seeded.users();
+        user1 = users.get("user1");
         user2 = users.get("user2");
         user3 = users.get("user3");
+        user1Token = tokenFor(user1.getId(), user1.getUsername());
         user2Token = tokenFor(user2.getId(), user2.getUsername());
         user3Token = tokenFor(user3.getId(), user3.getUsername());
 
@@ -128,6 +132,52 @@ public class DailyPuzzleEndpointsTest {
         assertThat(wBishop.isWhite(), is(true));
     }
 
+    // ---------- Puzzle stats ----------
+    // Seeded by DailyPuzzleAttemptTestPopulator:
+    //   user1: one SOLVED puzzle (0 mistakes) + one IN_PROGRESS puzzle (1 mistake)
+    //   user2: one FAILED puzzle (all tries used)
+    //   user3: no attempts
+
+    private static final String STATS_URL = "/api/v1/puzzles/stats";
+
+    @Test
+    void puzzleStats_solvedAndInProgress_inProgressIsNotCountedInRate() {
+        given().header("Authorization", bearer(user1Token))
+                .when().get(STATS_URL)
+                .then().log().all()
+                .statusCode(200)
+                .body("totalPlayed", is(2))        // in-progress puzzle counts as played
+                .body("solved", is(1))
+                .body("failed", is(0))
+                .body("solveRate", is(100.0f))     // 1 solved / 1 finished, in-progress left out
+                .body("averageTries", is(1.0f));   // solved with 0 mistakes = 1 try
+    }
+
+    @Test
+    void puzzleStats_onlyFailed_solveRateZeroAndNoAverageTries() {
+        given().header("Authorization", bearer(user2Token))
+                .when().get(STATS_URL)
+                .then().log().all()
+                .statusCode(200)
+                .body("totalPlayed", is(1))
+                .body("solved", is(0))
+                .body("failed", is(1))
+                .body("solveRate", is(0.0f))
+                .body("averageTries", nullValue()); // nothing solved, so no average
+    }
+
+    @Test
+    void puzzleStats_newUser_returnsZerosAndNulls() {
+        given().header("Authorization", bearer(user3Token))
+                .when().get(STATS_URL)
+                .then().log().all()
+                .statusCode(200)
+                .body("totalPlayed", is(0))
+                .body("solved", is(0))
+                .body("failed", is(0))
+                .body("solveRate", nullValue())
+                .body("averageTries", nullValue());
+    }
 
     // ---------- puzzle already saved ----------
 

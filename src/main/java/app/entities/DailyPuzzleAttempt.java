@@ -77,6 +77,10 @@ public class DailyPuzzleAttempt {
         this.finishedAt = LocalDateTime.now();
     }
 
+    public int getMistakes() {
+        return MAX_TRIES - attemptsLeft;
+    }
+
     private void checkStatus(){
         if (status != PuzzleStatus.IN_PROGRESS){
             throw new ApiException(400, "Puzzle attempt is already finished");

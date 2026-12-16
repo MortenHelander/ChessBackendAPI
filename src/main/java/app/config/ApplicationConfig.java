@@ -99,7 +99,7 @@ public class ApplicationConfig implements EndpointGroup {
         config.bundledPlugins.enableCors(cors ->
                 cors.addRule(rule -> {
                     rule.allowHost("http://localhost:5173");
-                    rule.allowHost("https://cheoss.mortenhelander.dk");
+                    rule.allowHost("https://chaoss.mortenhelander.dk");
                 })
         );
         config.bundledPlugins.enableHttpAllowedMethodsOnRoutes();

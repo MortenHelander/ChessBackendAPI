@@ -1,6 +1,10 @@
 package app.dtos.puzzles;
 
-import java.time.LocalDate;
+import org.jetbrains.annotations.Nullable;
 
-public record DailyPuzzleResponseDTO(LocalDate date, String fen, int rating, String lastMove, boolean isWhitesTurn, int movesToSolve) {
+import java.time.LocalDate;
+import java.util.Map;
+
+public record DailyPuzzleResponseDTO(LocalDate date, String fen, int rating, String lastMove, boolean isWhitesTurn, int movesToSolve,
+                                     @Nullable PuzzleAttemptResponseDTO attempt, Map<String, String> board, @Nullable String lastPlayedMove) {
 }

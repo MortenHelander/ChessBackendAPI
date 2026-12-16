@@ -7,7 +7,9 @@ import app.daos.UserDAO;
 import app.dtos.games.MoveRequestDTO;
 import app.dtos.lichess.LichessDailyPuzzleDTO;
 import app.dtos.puzzles.DailyPuzzleResponseDTO;
+import app.dtos.puzzles.PuzzleAttemptResponseDTO;
 import app.dtos.puzzles.PuzzleMoveResponseDTO;
+import app.dtos.puzzles.PuzzleStatsDTO;
 import app.entities.DailyPuzzle;
 import app.entities.DailyPuzzleAttempt;
 import app.entities.Move;
@@ -26,6 +28,7 @@ import app.gameengine.gameservices.FenParser;
 import app.gameengine.gameservices.PositionConverter;
 import app.gameengine.gameservices.UciParser;
 import app.gameengine.pieces.Piece;
+import app.mappers.BoardMapper;
 import app.mappers.DailyPuzzleMapper;
 
 import java.time.Clock;
@@ -48,13 +51,58 @@ public class DailyPuzzleService {
         this.lichessClient = lichessClient;
     }
 
-    public DailyPuzzleResponseDTO getTodaysPuzzle(){
-        DailyPuzzle dailyPuzzle = getOrFetchTodaysPuzzle();
-        List<String> solution = dailyPuzzle.getSolution();
-        int movesToSolve = (solution.size() + 1)/2;
-        boolean isWhitesTurn = FenParser.fromFen(dailyPuzzle.getFen()).isWhitesTurn();
+    public void prefetchTodaysPuzzle() {
+        getOrFetchTodaysPuzzle();
+    }
 
-        return DailyPuzzleMapper.toDto(dailyPuzzle, isWhitesTurn, movesToSolve);
+    public DailyPuzzleResponseDTO getTodaysPuzzle(Integer userId) {
+        DailyPuzzle puzzle = getOrFetchTodaysPuzzle();
+        List<String> solution = puzzle.getSolution();
+        FenGameState state = FenParser.fromFen(puzzle.getFen());
+
+        Optional<DailyPuzzleAttempt> attempt = puzzleAttemptDAO.getByUserIdAndPuzzleDate(userId, puzzle.getId());
+
+        int moveIndex = attempt.map(DailyPuzzleAttempt::getMoveIndex).orElse(0);
+
+        // same replay as in playMove: the puzzle's start position + the moves already played
+        Board board = ReplayHelper.rebuildBoard(state.board(), UciParser.toMoves(solution.subList(0, moveIndex)));
+        String lastPlayed = moveIndex > 0 ? solution.get(moveIndex - 1) : puzzle.getLastMove();
+
+        int movesToSolve = (solution.size() + 1) / 2;
+
+        PuzzleAttemptResponseDTO attemptDto = attempt
+                .map(a -> DailyPuzzleMapper.toAttemptDto(a, solution))
+                .orElse(null);
+
+        return new DailyPuzzleResponseDTO(puzzle.getId(), puzzle.getFen(), puzzle.getRating(), puzzle.getLastMove(),
+                state.isWhitesTurn(), movesToSolve, attemptDto, BoardMapper.toPieceMap(board), lastPlayed);
+    }
+
+    public PuzzleStatsDTO getPuzzleStats(Integer userId) {
+        List<DailyPuzzleAttempt> attempts = puzzleAttemptDAO.getAllPuzzlesByUserId(userId);
+
+        List<DailyPuzzleAttempt> solvedAttempts = attempts.stream()
+                .filter(a -> a.getStatus() == PuzzleStatus.SOLVED)
+                .toList();
+        int solved = solvedAttempts.size();
+        int failed = (int) attempts.stream()
+                .filter(a -> a.getStatus() == PuzzleStatus.FAILED)
+                .count();
+
+        int finished = solved + failed;
+        Double solveRate = finished == 0 ? null : roundOneDecimal(solved * 100.0 / finished);
+
+        Double averageTries = solved == 0 ? null : roundOneDecimal(
+                solvedAttempts.stream()
+                        .mapToInt(a -> a.getMistakes() + 1)
+                        .average()
+                        .orElse(0));
+
+        return new PuzzleStatsDTO(attempts.size(), solved, failed, solveRate, averageTries);
+    }
+
+    private double roundOneDecimal(double value) {
+        return Math.round(value * 10) / 10.0;
     }
 
     public PuzzleMoveResponseDTO playMove(Integer userId, MoveRequestDTO move){
